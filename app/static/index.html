@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bac-à-SQL — Interactive SQL Sandbox</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Bac-à-SQL</h1>
+      <span id="subtitle" class="badge">Interactive SQL Sandbox</span>
+    </div>
+    <div class="controls">
+      <select id="level-select" aria-label="Select Level">
+        <option value="sandbox">Free Sandbox Mode</option>
+      </select>
+      <button id="lang-btn" class="btn secondary">FR</button>
+    </div>
+  </header>
+
+  <main class="split-container">
+    <!-- Left Pane: Challenge Instructions & SQL Editor -->
+    <section class="pane left-pane">
+      <div id="challenge-card" class="card">
+        <h2 id="challenge-title">Free Sandbox Mode</h2>
+        <p id="challenge-prompt">Write any SQL query below to inspect or modify the tables (<code>students</code>, <code>enrollments</code>).</p>
+        <details id="hint-box" class="hint" hidden>
+          <summary id="hint-label">Show Hint</summary>
+          <code id="challenge-hint"></code>
+        </details>
+      </div>
+
+      <div class="editor-wrapper">
+        <label for="sql-editor" id="editor-label">SQL Query</label>
+        <textarea id="sql-editor" spellcheck="false" placeholder="SELECT * FROM students;">SELECT * FROM students;</textarea>
+        <div class="actions">
+          <button id="run-btn" class="btn primary">Run Query (Ctrl+Enter)</button>
+          <button id="reset-btn" class="btn danger">Reset DB</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Pane: Live Table Visualization -->
+    <section class="pane right-pane">
+      <div class="results-header">
+        <h2 id="results-title">Query Output</h2>
+        <span id="row-count" class="meta"></span>
+      </div>
+      <div id="status-banner" class="banner" hidden></div>
+      <div id="table-container" class="table-wrapper">
+        <p class="placeholder" id="empty-state">Run a query to view results here.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

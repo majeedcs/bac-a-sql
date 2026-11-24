@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -41,3 +44,10 @@ def reset_database(payload: ResetRequest):
         "session_id": new_session_id,
         "message": "Database reset to initial state.",
     }
+
+@router.get("/levels")
+def get_levels():
+    """Returns the bilingual guided practice levels."""
+    levels_path = Path(__file__).resolve().parent.parent / "data" / "levels.json"
+    with open(levels_path, "r", encoding="utf-8") as f:
+        return json.load(f)

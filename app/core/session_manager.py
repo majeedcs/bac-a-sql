@@ -1,6 +1,7 @@
 import sqlite3
 import uuid
 from typing import Dict, Tuple
+from pathlib import Path
 
 
 class SessionManager:
@@ -9,21 +10,10 @@ class SessionManager:
         self._sessions: Dict[str, sqlite3.Connection] = {}
 
     def _seed_database(self, conn: sqlite3.Connection) -> None:
-        """Populates a fresh in-memory database with default tables and sample rows."""
-        conn.executescript("""
-            CREATE TABLE students (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                program TEXT NOT NULL,
-                grade INTEGER NOT NULL
-            );
-
-            INSERT INTO students (name, program, grade) VALUES
-                ('Alice Martin', 'Computer Science', 92),
-                ('Bob Tremblay', 'Computer Science', 78),
-                ('Charlie Roy', 'Data Analytics', 85),
-                ('Diana Gagnon', 'Data Analytics', 95);
-        """)
+        """Populates a fresh in-memory database from app/data/seed_data.sql."""
+        seed_path = Path(__file__).resolve().parent.parent / "data" / "seed_data.sql"
+        with open(seed_path, "r", encoding="utf-8") as f:
+            conn.executescript(f.read())
         conn.commit()
 
     def get_or_create_session(self, session_id: str | None = None) -> Tuple[str, sqlite3.Connection]:

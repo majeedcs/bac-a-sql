@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "title": {
+      "en": "Level 1: Read All Students (SELECT)",
+      "fr": "Niveau 1 : Afficher tous les étudiants (SELECT)"
+    },
+    "prompt": {
+      "en": "Retrieve all columns and rows from the `students` table.",
+      "fr": "Récupérez toutes les colonnes et lignes de la table `students`."
+    },
+    "hint": {
+      "en": "Use SELECT * FROM table_name;",
+      "fr": "Utilisez SELECT * FROM nom_de_table;"
+    },
+    "starter_sql": "SELECT * FROM students;"
+  },
+  {
+    "id": 2,
+    "title": {
+      "en": "Level 2: Filter High Grades (WHERE)",
+      "fr": "Niveau 2 : Filtrer les notes élevées (WHERE)"
+    },
+    "prompt": {
+      "en": "Select the `name` and `grade` of students with a grade strictly greater than 85.",
+      "fr": "Sélectionnez le `name` et la `grade` des étudiants ayant une note strictement supérieure à 85."
+    },
+    "hint": {
+      "en": "SELECT name, grade FROM students WHERE grade > 85;",
+      "fr": "SELECT name, grade FROM students WHERE grade > 85;"
+    },
+    "starter_sql": "SELECT name, grade FROM students WHERE "
+  },
+  {
+    "id": 3,
+    "title": {
+      "en": "Level 3: Add a New Student (INSERT)",
+      "fr": "Niveau 3 : Ajouter un nouvel étudiant (INSERT)"
+    },
+    "prompt": {
+      "en": "Insert a new student named 'Eva Roy' in 'Data Analytics' with a grade of 90, then run SELECT * FROM students; to verify.",
+      "fr": "Insérez une nouvelle étudiante nommée 'Eva Roy' en 'Data Analytics' avec une note de 90, puis exécutez SELECT * FROM students; pour vérifier."
+    },
+    "hint": {
+      "en": "INSERT INTO students (name, program, grade) VALUES ('Eva Roy', 'Data Analytics', 90);",
+      "fr": "INSERT INTO students (name, program, grade) VALUES ('Eva Roy', 'Data Analytics', 90);"
+    },
+    "starter_sql": "INSERT INTO students (name, program, grade) VALUES ();"
+  },
+  {
+    "id": 4,
+    "title": {
+      "en": "Level 4: Update a Grade (UPDATE)",
+      "fr": "Niveau 4 : Modifier une note (UPDATE)"
+    },
+    "prompt": {
+      "en": "Bob Tremblay improved! Update his `grade` to 84 where `name` is 'Bob Tremblay'.",
+      "fr": "Bob Tremblay s'est amélioré ! Mettez à jour sa `grade` à 84 où le `name` est 'Bob Tremblay'."
+    },
+    "hint": {
+      "en": "UPDATE students SET grade = 84 WHERE name = 'Bob Tremblay';",
+      "fr": "UPDATE students SET grade = 84 WHERE name = 'Bob Tremblay';"
+    },
+    "starter_sql": "UPDATE students SET grade =  WHERE name = '';"
+  },
+  {
+    "id": 5,
+    "title": {
+      "en": "Level 5: Remove a Record (DELETE)",
+      "fr": "Niveau 5 : Supprimer un enregistrement (DELETE)"
+    },
+    "prompt": {
+      "en": "Delete the student whose `id` is 2 from `students`. (Remember: you can always click Reset!)",
+      "fr": "Supprimez l'étudiant dont l'`id` est 2 dans `students`. (Rappel : vous pouvez toujours cliquer sur Réinitialiser !)"
+    },
+    "hint": {
+      "en": "DELETE FROM students WHERE id = 2;",
+      "fr": "DELETE FROM students WHERE id = 2;"
+    },
+    "starter_sql": "DELETE FROM students WHERE id = ;"
+  },
+  {
+    "id": 6,
+    "title": {
+      "en": "Level 6: Combine Tables (INNER JOIN)",
+      "fr": "Niveau 6 : Combiner deux tables (INNER JOIN)"
+    },
+    "prompt": {
+      "en": "Join `students` and `enrollments` to display each student's `name` alongside their `course_code`.",
+      "fr": "Joignez `students` et `enrollments` pour afficher le `name` de chaque étudiant ainsi que son `course_code`."
+    },
+    "hint": {
+      "en": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;",
+      "fr": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;"
+    },
+    "starter_sql": "SELECT students.name, enrollments.course_code\nFROM students\nINNER JOIN enrollments ON "
+  }
+]
