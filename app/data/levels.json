@@ -1,98 +1,236 @@
-[
-  {
-    "id": 1,
-    "title": {
-      "en": "Level 1: Read All Students (SELECT)",
-      "fr": "Niveau 1 : Afficher tous les étudiants (SELECT)"
+{
+  "college": [
+    {
+      "id": "col-1",
+      "difficulty": "Easy",
+      "title": {
+        "en": "1. Explore the Roster (SELECT)",
+        "fr": "1. Explorer la liste (SELECT)"
+      },
+      "prompt": {
+        "en": "Display all columns and rows from the `students` table.",
+        "fr": "Affichez toutes les colonnes et lignes de la table `students`."
+      },
+      "hint": {
+        "en": "Use SELECT * FROM students;",
+        "fr": "Utilisez SELECT * FROM students;"
+      },
+      "takeaway": {
+        "en": "SELECT * fetches every column from a table—great for inspecting unfamiliar data.",
+        "fr": "SELECT * récupère toutes les colonnes d'une table — idéal pour explorer des données."
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT * FROM students;",
+      "verify_sql": null
     },
-    "prompt": {
-      "en": "Retrieve all columns and rows from the `students` table.",
-      "fr": "Récupérez toutes les colonnes et lignes de la table `students`."
+    {
+      "id": "col-2",
+      "difficulty": "Easy",
+      "title": {
+        "en": "2. Honour Roll Filter (WHERE)",
+        "fr": "2. Tableau d'honneur (WHERE)"
+      },
+      "prompt": {
+        "en": "Retrieve only the `name` and `grade` of students who scored above 85.",
+        "fr": "Récupérez uniquement le `name` et la `grade` des étudiants ayant obtenu plus de 85."
+      },
+      "hint": {
+        "en": "SELECT name, grade FROM students WHERE grade > 85;",
+        "fr": "SELECT name, grade FROM students WHERE grade > 85;"
+      },
+      "takeaway": {
+        "en": "Specifying column names keeps network payloads lean, and WHERE filters rows before returning them.",
+        "fr": "Préciser les colonnes allège la requête, et WHERE filtre les lignes avant de les renvoyer."
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT name, grade FROM students WHERE grade > 85;",
+      "verify_sql": null
     },
-    "hint": {
-      "en": "Use SELECT * FROM table_name;",
-      "fr": "Utilisez SELECT * FROM nom_de_table;"
+    {
+      "id": "col-3",
+      "difficulty": "Medium",
+      "title": {
+        "en": "3. Enroll a New Student (INSERT)",
+        "fr": "3. Inscrire une étudiante (INSERT)"
+      },
+      "prompt": {
+        "en": "Add a new student named 'Eva Roy' in the 'Data Analytics' program with a grade of 90.",
+        "fr": "Ajoutez une nouvelle étudiante nommée 'Eva Roy' dans le programme 'Data Analytics' avec une note de 90."
+      },
+      "hint": {
+        "en": "INSERT INTO students (name, program, grade) VALUES ('Eva Roy', 'Data Analytics', 90);",
+        "fr": "INSERT INTO students (name, program, grade) VALUES ('Eva Roy', 'Data Analytics', 90);"
+      },
+      "takeaway": {
+        "en": "INSERT INTO adds a new record while SQLite automatically generates the primary key `id`.",
+        "fr": "INSERT INTO ajoute un enregistrement pendant que SQLite génère automatiquement la clé primaire `id`."
+      },
+      "starter_sql": "",
+      "solution_sql": null,
+      "verify_sql": "SELECT name, program, grade FROM students WHERE name = 'Eva Roy' AND program = 'Data Analytics' AND grade = 90;"
     },
-    "starter_sql": "SELECT * FROM students;"
-  },
-  {
-    "id": 2,
-    "title": {
-      "en": "Level 2: Filter High Grades (WHERE)",
-      "fr": "Niveau 2 : Filtrer les notes élevées (WHERE)"
+    {
+      "id": "col-4",
+      "difficulty": "Medium",
+      "title": {
+        "en": "4. Grade Re-Evaluation (UPDATE)",
+        "fr": "4. Révision de note (UPDATE)"
+      },
+      "prompt": {
+        "en": "Bob Tremblay aced his retake! Update his `grade` to 88.",
+        "fr": "Bob Tremblay a réussi sa reprise ! Mettez à jour sa `grade` à 88."
+      },
+      "hint": {
+        "en": "UPDATE students SET grade = 88 WHERE name = 'Bob Tremblay';",
+        "fr": "UPDATE students SET grade = 88 WHERE name = 'Bob Tremblay';"
+      },
+      "takeaway": {
+        "en": "Always pair UPDATE with a specific WHERE clause so you don't overwrite the entire table!",
+        "fr": "Associez toujours UPDATE à une clause WHERE précise pour éviter d'écraser toute la table !"
+      },
+      "starter_sql": "",
+      "solution_sql": null,
+      "verify_sql": "SELECT grade FROM students WHERE name = 'Bob Tremblay' AND grade = 88;"
     },
-    "prompt": {
-      "en": "Select the `name` and `grade` of students with a grade strictly greater than 85.",
-      "fr": "Sélectionnez le `name` et la `grade` des étudiants ayant une note strictement supérieure à 85."
+    {
+      "id": "col-5",
+      "difficulty": "Challenge",
+      "title": {
+        "en": "5. Course Roster Join (INNER JOIN)",
+        "fr": "5. Liste des cours inscrits (INNER JOIN)"
+      },
+      "prompt": {
+        "en": "Join `students` and `enrollments` to show each student's `name` and their `course_code`.",
+        "fr": "Joignez `students` et `enrollments` pour afficher le `name` de chaque étudiant et son `course_code`."
+      },
+      "hint": {
+        "en": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;",
+        "fr": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;"
+      },
+      "takeaway": {
+        "en": "INNER JOIN links two normalized tables through a primary key (`students.id`) and foreign key (`student_id`).",
+        "fr": "INNER JOIN relie deux tables normalisées via une clé primaire (`students.id`) et une clé étrangère (`student_id`)."
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;",
+      "verify_sql": null
+    }
+  ],
+  "pokemon": [
+    {
+      "id": "poke-1",
+      "difficulty": "Easy",
+      "title": {
+        "en": "1. Open the Pokédex (SELECT)",
+        "fr": "1. Ouvrir le Pokédex (SELECT)"
+      },
+      "prompt": {
+        "en": "List the `pokedex_num`, `name`, and `type_primary` of every Pokémon in the `pokemon` table.",
+        "fr": "Affichez `pokedex_num`, `name` et `type_primary` de chaque Pokémon de la table `pokemon`."
+      },
+      "hint": {
+        "en": "SELECT pokedex_num, name, type_primary FROM pokemon;",
+        "fr": "SELECT pokedex_num, name, type_primary FROM pokemon;"
+      },
+      "takeaway": {
+        "en": "Selecting only the exact columns you need makes your query output clean and readable.",
+        "fr": "Sélectionner uniquement les colonnes nécessaires rend le résultat clair et lisible."
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT pokedex_num, name, type_primary FROM pokemon;",
+      "verify_sql": null
     },
-    "hint": {
-      "en": "SELECT name, grade FROM students WHERE grade > 85;",
-      "fr": "SELECT name, grade FROM students WHERE grade > 85;"
+    {
+      "id": "poke-2",
+      "difficulty": "Easy",
+      "title": {
+        "en": "2. Heavy Hitters (WHERE + ORDER BY)",
+        "fr": "2. Gros frappeurs (WHERE + ORDER BY)"
+      },
+      "prompt": {
+        "en": "Find all Pokémon with `attack` of 80 or higher, sorted from highest `attack` to lowest.",
+        "fr": "Trouvez tous les Pokémon ayant une `attack` d'au moins 80, triés de la plus haute `attack` à la plus basse."
+      },
+      "hint": {
+        "en": "SELECT name, attack FROM pokemon WHERE attack >= 80 ORDER BY attack DESC;",
+        "fr": "SELECT name, attack FROM pokemon WHERE attack >= 80 ORDER BY attack DESC;"
+      },
+      "takeaway": {
+        "en": "ORDER BY ... DESC sorts numbers from largest to smallest.",
+        "fr": "ORDER BY ... DESC trie les nombres du plus grand au plus petit."
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT name, attack FROM pokemon WHERE attack >= 80 ORDER BY attack DESC;",
+      "verify_sql": null
     },
-    "starter_sql": "SELECT name, grade FROM students WHERE "
-  },
-  {
-    "id": 3,
-    "title": {
-      "en": "Level 3: Add a New Student (INSERT)",
-      "fr": "Niveau 3 : Ajouter un nouvel étudiant (INSERT)"
+    {
+      "id": "poke-3",
+      "difficulty": "Medium",
+      "title": {
+        "en": "3. Spot a Wild Pokémon (IS NULL)",
+        "fr": "3. Repérer un Pokémon sauvage (IS NULL)"
+      },
+      "prompt": {
+        "en": "Find the `name` and `hp` of any Pokémon that does not belong to a trainer yet (`trainer_id` is NULL).",
+        "fr": "Trouvez le `name` et les `hp` de tout Pokémon qui n'appartient pas encore à un dresseur (`trainer_id` est NULL)."
+      },
+      "hint": {
+        "en": "SELECT name, hp FROM pokemon WHERE trainer_id IS NULL;",
+        "fr": "SELECT name, hp FROM pokemon WHERE trainer_id IS NULL;"
+      },
+      "takeaway": {
+        "en": "In SQL, `= NULL` never matches—you must always check missing values with `IS NULL`.",
+        "fr": "En SQL, `= NULL` ne fonctionne jamais — il faut toujours vérifier les valeurs absentes avec `IS NULL`."
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT name, hp FROM pokemon WHERE trainer_id IS NULL;",
+      "verify_sql": null
     },
-    "prompt": {
-      "en": "Insert a new student named 'Eva Roy' in 'Data Analytics' with a grade of 90, then run SELECT * FROM students; to verify.",
-      "fr": "Insérez une nouvelle étudiante nommée 'Eva Roy' en 'Data Analytics' avec une note de 90, puis exécutez SELECT * FROM students; pour vérifier."
+    {
+      "id": "poke-4",
+      "difficulty": "Medium",
+      "title": {
+        "en": "4. Catch Snorlax! (UPDATE)",
+        "fr": "4. Attraper Ronflex ! (UPDATE)"
+      },
+      "prompt": {
+        "en": "Misty (`trainer_id = 2`) caught Snorlax! Update Snorlax's `trainer_id` to 2.",
+        "fr": "Ondine (`trainer_id = 2`) a attrapé Snorlax ! Mettez à jour le `trainer_id` de Snorlax à 2."
+      },
+      "hint": {
+        "en": "UPDATE pokemon SET trainer_id = 2 WHERE name = 'Snorlax';",
+        "fr": "UPDATE pokemon SET trainer_id = 2 WHERE name = 'Snorlax';"
+      },
+      "takeaway": {
+        "en": "Updating a foreign key (`trainer_id`) immediately links Snorlax to Misty in relational joins.",
+        "fr": "Mettre à jour une clé étrangère (`trainer_id`) relie immédiatement Snorlax à Misty dans les jointures."
+      },
+      "starter_sql": "",
+      "solution_sql": null,
+      "verify_sql": "SELECT name, trainer_id FROM pokemon WHERE name = 'Snorlax' AND trainer_id = 2;"
     },
-    "hint": {
-      "en": "INSERT INTO students (name, program, grade) VALUES ('Eva Roy', 'Data Analytics', 90);",
-      "fr": "INSERT INTO students (name, program, grade) VALUES ('Eva Roy', 'Data Analytics', 90);"
-    },
-    "starter_sql": "INSERT INTO students (name, program, grade) VALUES ();"
-  },
-  {
-    "id": 4,
-    "title": {
-      "en": "Level 4: Update a Grade (UPDATE)",
-      "fr": "Niveau 4 : Modifier une note (UPDATE)"
-    },
-    "prompt": {
-      "en": "Bob Tremblay improved! Update his `grade` to 84 where `name` is 'Bob Tremblay'.",
-      "fr": "Bob Tremblay s'est amélioré ! Mettez à jour sa `grade` à 84 où le `name` est 'Bob Tremblay'."
-    },
-    "hint": {
-      "en": "UPDATE students SET grade = 84 WHERE name = 'Bob Tremblay';",
-      "fr": "UPDATE students SET grade = 84 WHERE name = 'Bob Tremblay';"
-    },
-    "starter_sql": "UPDATE students SET grade =  WHERE name = '';"
-  },
-  {
-    "id": 5,
-    "title": {
-      "en": "Level 5: Remove a Record (DELETE)",
-      "fr": "Niveau 5 : Supprimer un enregistrement (DELETE)"
-    },
-    "prompt": {
-      "en": "Delete the student whose `id` is 2 from `students`. (Remember: you can always click Reset!)",
-      "fr": "Supprimez l'étudiant dont l'`id` est 2 dans `students`. (Rappel : vous pouvez toujours cliquer sur Réinitialiser !)"
-    },
-    "hint": {
-      "en": "DELETE FROM students WHERE id = 2;",
-      "fr": "DELETE FROM students WHERE id = 2;"
-    },
-    "starter_sql": "DELETE FROM students WHERE id = ;"
-  },
-  {
-    "id": 6,
-    "title": {
-      "en": "Level 6: Combine Tables (INNER JOIN)",
-      "fr": "Niveau 6 : Combiner deux tables (INNER JOIN)"
-    },
-    "prompt": {
-      "en": "Join `students` and `enrollments` to display each student's `name` alongside their `course_code`.",
-      "fr": "Joignez `students` et `enrollments` pour afficher le `name` de chaque étudiant ainsi que son `course_code`."
-    },
-    "hint": {
-      "en": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;",
-      "fr": "SELECT students.name, enrollments.course_code FROM students INNER JOIN enrollments ON students.id = enrollments.student_id;"
-    },
-    "starter_sql": "SELECT students.name, enrollments.course_code\nFROM students\nINNER JOIN enrollments ON "
-  }
-]
+    {
+      "id": "poke-5",
+      "difficulty": "Challenge",
+      "title": {
+        "en": "5. Trainer Squad Roster (JOIN)",
+        "fr": "5. Équipe des dresseurs (JOIN)"
+      },
+      "prompt": {
+        "en": "Join `pokemon` and `trainers` to display each Pokémon's `name` alongside its trainer's `name` (alias or two columns).",
+        "fr": "Joignez `pokemon` et `trainers` pour afficher le `name` de chaque Pokémon et le `name` de son dresseur."
+      },
+      "hint": {
+        "en": "SELECT pokemon.name AS pokemon, trainers.name AS trainer FROM pokemon INNER JOIN trainers ON pokemon.trainer_id = trainers.id;",
+        "fr": "SELECT pokemon.name AS pokemon, trainers.name AS trainer FROM pokemon INNER JOIN trainers ON pokemon.trainer_id = trainers.id;"
+      },
+      "takeaway": {
+        "en": "Notice how wild Pokémon with NULL `trainer_id` are excluded by INNER JOIN—use LEFT JOIN to include them!",
+        "fr": "Remarquez que les Pokémon sauvages sans `trainer_id` sont exclus par INNER JOIN — utilisez LEFT JOIN pour les inclure !"
+      },
+      "starter_sql": "",
+      "solution_sql": "SELECT pokemon.name, trainers.name FROM pokemon INNER JOIN trainers ON pokemon.trainer_id = trainers.id;",
+      "verify_sql": null
+    }
+  ]
+}
