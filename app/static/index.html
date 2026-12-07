@@ -3,38 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bac-à-SQL — Interactive SQL Sandbox</title>
+  <title>Bac-à-SQL — Interactive SQL Studio</title>
   <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>Bac-à-SQL</h1>
-      <span id="subtitle" class="badge">Interactive SQL Sandbox</span>
+      <div class="logo-icon">SQL</div>
+      <div>
+        <h1>Bac-à-SQL</h1>
+        <span id="subtitle" class="subtitle">Interactive SQL Studio</span>
+      </div>
     </div>
+
     <div class="controls">
-      <select id="level-select" aria-label="Select Level">
-        <option value="sandbox">Free Sandbox Mode</option>
-      </select>
-      <button id="lang-btn" class="btn secondary">FR</button>
+      <div class="control-group">
+        <label for="dataset-select" id="db-label">Database</label>
+        <select id="dataset-select">
+          <option value="college">Academic DB</option>
+          <option value="pokemon">Pokémon DB</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="level-select" id="mode-label">Mode</label>
+        <select id="level-select">
+          <option value="sandbox">Free Sandbox</option>
+        </select>
+      </div>
+
+      <button id="lang-btn" class="btn glass">FR</button>
     </div>
   </header>
 
-  <main class="split-container">
-    <!-- Left Pane: Challenge Instructions & SQL Editor -->
+  <main class="workspace">
+    <!-- Left Column: Compact Cards -->
     <section class="pane left-pane">
-      <div id="challenge-card" class="card">
-        <h2 id="challenge-title">Free Sandbox Mode</h2>
-        <p id="challenge-prompt">Write any SQL query below to inspect or modify the tables (<code>students</code>, <code>enrollments</code>).</p>
+      <!-- 1. Challenge / Sandbox Card -->
+      <div id="challenge-card" class="card accent-card">
+        <div class="card-header">
+          <h2 id="challenge-title">Free Sandbox Mode</h2>
+          <span id="difficulty-pill" class="pill" hidden>Easy</span>
+        </div>
+        <p id="challenge-prompt">Explore or modify the tables freely. Click any table pill below to inspect it.</p>
         <details id="hint-box" class="hint" hidden>
-          <summary id="hint-label">Show Hint</summary>
+          <summary id="hint-label">Need a hint?</summary>
           <code id="challenge-hint"></code>
         </details>
       </div>
 
-      <div class="editor-wrapper">
-        <label for="sql-editor" id="editor-label">SQL Query</label>
-        <textarea id="sql-editor" spellcheck="false" placeholder="SELECT * FROM students;">SELECT * FROM students;</textarea>
+      <!-- 2. Live Schema Explorer -->
+      <div class="card schema-card">
+        <div class="card-header">
+          <h3 id="schema-title">Live Database Tables</h3>
+          <span class="micro-hint" id="schema-tip">Click a table to preview</span>
+        </div>
+        <div id="schema-list" class="schema-list"></div>
+      </div>
+
+      <!-- 3. Compact SQL Editor -->
+      <div class="card editor-card">
+        <div class="editor-toolbar">
+          <span id="editor-label">SQL Query</span>
+          <div class="chips" id="keyword-chips">
+            <button type="button" class="chip" data-kw="SELECT ">SELECT</button>
+            <button type="button" class="chip" data-kw="FROM ">FROM</button>
+            <button type="button" class="chip" data-kw="WHERE ">WHERE</button>
+            <button type="button" class="chip" data-kw="JOIN ">JOIN</button>
+            <button type="button" class="chip" data-kw="INSERT INTO ">INSERT</button>
+            <button type="button" class="chip" data-kw="UPDATE ">UPDATE</button>
+            <button type="button" class="chip" data-kw="DELETE FROM ">DELETE</button>
+          </div>
+        </div>
+        <textarea id="sql-editor" rows="5" spellcheck="false" placeholder="Write your SQL query here..."></textarea>
         <div class="actions">
           <button id="run-btn" class="btn primary">Run Query (Ctrl+Enter)</button>
           <button id="reset-btn" class="btn danger">Reset DB</button>
@@ -42,18 +84,40 @@
       </div>
     </section>
 
-    <!-- Right Pane: Live Table Visualization -->
+    <!-- Right Column: Output Table -->
     <section class="pane right-pane">
-      <div class="results-header">
-        <h2 id="results-title">Query Output</h2>
-        <span id="row-count" class="meta"></span>
-      </div>
-      <div id="status-banner" class="banner" hidden></div>
-      <div id="table-container" class="table-wrapper">
-        <p class="placeholder" id="empty-state">Run a query to view results here.</p>
+      <div class="card output-card">
+        <div class="results-header">
+          <div class="results-title-group">
+            <h2 id="results-title">Query Output</h2>
+            <span id="progress-badge" class="progress-badge">0 / 5 Solved</span>
+          </div>
+          <span id="row-count" class="meta"></span>
+        </div>
+
+        <div id="status-banner" class="banner" hidden></div>
+
+        <div id="table-container" class="table-wrapper">
+          <div class="empty-illustration">
+            <p id="empty-state">Run a query or click a table pill on the left to view live rows.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- Celebration Pop-Up Modal -->
+  <div id="victory-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-badge">SOLVED</div>
+      <h2 id="modal-heading">Challenge Solved!</h2>
+      <p id="modal-takeaway"></p>
+      <div class="modal-actions">
+        <button id="modal-stay-btn" class="btn glass">Keep Exploring</button>
+        <button id="modal-next-btn" class="btn primary">Next Level</button>
+      </div>
+    </div>
+  </div>
 
   <script src="/js/app.js"></script>
 </body>
