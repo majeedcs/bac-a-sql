@@ -1,12 +1,16 @@
 import json
+import sqlite3
 from pathlib import Path
-from fastapi import APIRouter
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
+
 
 from app.core.session_manager import session_manager
 from app.core.sql_runner import execute_sql
 
 router = APIRouter(prefix="/api", tags=["SQL Sandbox"])
+
+MAX_SQL_FILE_BYTES = 512 * 1024  # 500 KB limit
 
 
 class QueryRequest(BaseModel):
@@ -87,3 +91,45 @@ def reset_database(payload: ResetRequest):
 @router.get("/levels")
 def get_levels():
     return _load_levels()
+
+@router.post("/upload-sql")
+async def upload_sql_file(
+    file: UploadFile = File(...),
+    session_id: str | None = Form(None),
+):
+    """
+    Accepts a user-uploaded .sql file (max 500 KB), seeds a fresh isolated
+    in-memory SQLite session, and returns the resulting live schema.
+    """
+    if not file.filename or not file.filename.lower().endswith(".sql"):
+        raise HTTPException(status_code=400, detail="Only .sql files are supported.")
+
+    raw_bytes = await file.read()
+    if len(raw_bytes) > MAX_SQL_FILE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="File too large. Maximum allowed size is 500 KB.",
+        )
+
+    try:
+        sql_script = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=400, detail="File must be valid UTF-8 text.")
+
+    if not sql_script.strip():
+        raise HTTPException(status_code=400, detail="Uploaded .sql file is empty.")
+
+    try:
+        new_session_id, conn, active_dataset = session_manager.create_custom_session(
+            sql_script, session_id=session_id
+        )
+    except sqlite3.Error as e:
+        raise HTTPException(status_code=400, detail=f"SQL Import Error: {str(e)}")
+
+    return {
+        "session_id": new_session_id,
+        "dataset": active_dataset,
+        "filename": file.filename,
+        "schema": session_manager.get_schema(conn),
+        "message": f"Loaded '{file.filename}' successfully.",
+    }
