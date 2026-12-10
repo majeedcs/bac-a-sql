@@ -265,7 +265,7 @@ async function executeQuery(overrideQuery = null, silent = false, skipGrading = 
     body: JSON.stringify({
       query,
       session_id: sessionId,
-      dataset: dataset === "custom" ? "college" : dataset,
+      dataset,
       level_id: selectedLevel
     })
   });

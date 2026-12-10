@@ -147,20 +147,17 @@ class SessionManager:
     def get_or_create_session(
         self, session_id: str | None = None, dataset: str = "college"
     ) -> Tuple[str, sqlite3.Connection, str]:
-        chosen_dataset = dataset if dataset in DATASET_FILES else "college"
-
+        # Always reuse an active session_id first (critical for custom uploaded .sql sessions)
         if session_id and session_id in self._sessions:
-            existing = self._sessions[session_id]
-            if existing["dataset"] == chosen_dataset:
-                return session_id, existing["conn"], existing["dataset"]
-            existing["conn"].close()
-            del self._sessions[session_id]
+            entry = self._sessions[session_id]
+            return session_id, entry["conn"], entry["dataset"]
 
-        new_session_id = str(uuid.uuid4())
+        chosen_dataset = dataset if dataset in DATASET_FILES else "college"
         conn = sqlite3.connect(":memory:", check_same_thread=False)
         conn.row_factory = sqlite3.Row
-
         self._seed_database(conn, chosen_dataset)
+
+        new_session_id = str(uuid.uuid4())
         self._sessions[new_session_id] = {"conn": conn, "dataset": chosen_dataset}
         return new_session_id, conn, chosen_dataset
 
