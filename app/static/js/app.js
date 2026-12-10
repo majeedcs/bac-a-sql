@@ -254,7 +254,7 @@ function renderSchema(schema) {
   });
 }
 
-async function executeQuery(overrideQuery = null, silent = false, skipGrading = false) {
+async function executeQuery(overrideQuery = null, silent = false, skipGrading = false, hasRetried = false) {
   const query = overrideQuery !== null ? overrideQuery : el("sql-editor").value;
   const selectedLevel =
     skipGrading || dataset === "custom" || activeLevelId === "sandbox" ? null : activeLevelId;
@@ -273,17 +273,19 @@ async function executeQuery(overrideQuery = null, silent = false, skipGrading = 
   const data = await res.json();
 
   if (dataset === "custom" && data.dataset !== "custom") {
-    const cachedSql = sessionStorage.getItem("bac_a_sql_custom_sql");
-    const cachedName = sessionStorage.getItem("bac_a_sql_custom_name") || "restored.sql";
-    if (cachedSql) {
-      const formData = new FormData();
-      formData.append("file", new Blob([cachedSql], { type: "text/sql" }), cachedName);
-      const reloadRes = await fetch("/api/upload-sql", { method: "POST", body: formData });
-      if (reloadRes.ok) {
-        const reloadData = await reloadRes.json();
-        sessionId = reloadData.session_id;
-        sessionStorage.setItem("bac_a_sql_session", sessionId);
-        return executeQuery(overrideQuery, silent, skipGrading);
+    if (!hasRetried) {
+      const cachedSql = sessionStorage.getItem("bac_a_sql_custom_sql");
+      const cachedName = sessionStorage.getItem("bac_a_sql_custom_name") || "restored.sql";
+      if (cachedSql) {
+        const formData = new FormData();
+        formData.append("file", new Blob([cachedSql], { type: "text/sql" }), cachedName);
+        const reloadRes = await fetch("/api/upload-sql", { method: "POST", body: formData });
+        if (reloadRes.ok) {
+          const reloadData = await reloadRes.json();
+          sessionId = reloadData.session_id;
+          sessionStorage.setItem("bac_a_sql_session", sessionId);
+          return executeQuery(overrideQuery, silent, skipGrading, true);
+        }
       }
     }
     const banner = el("status-banner");
