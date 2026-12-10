@@ -286,7 +286,84 @@ async function executeQuery(overrideQuery = null, silent = false, skipGrading = 
     showVictoryModal(selectedLevel);
   }
 }
+const on = (id, event, handler) => {
+  const target = el(id);
+  if (target) target.addEventListener(event, handler);
+};
 
+// Dataset Segmented Pills
+document.querySelectorAll(".pill-tab").forEach((tab) => {
+  tab.addEventListener("click", async () => {
+    document.querySelectorAll(".pill-tab").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    dataset = tab.dataset.ds;
+    activeLevelId = "sandbox";
+
+    const uploadBar = el("upload-bar");
+    if (uploadBar) uploadBar.hidden = dataset !== "custom";
+    renderSidebarLevels();
+    updateChallengeCard(true);
+
+    if (dataset !== "custom") {
+      sessionId = null;
+      sessionStorage.removeItem("bac_a_sql_session");
+      await resetDb();
+    } else {
+      renderSchema([]);
+    }
+  });
+});
+
+// Sidebar Toggle
+on("sidebar-toggle", "click", () => {
+  el("levels-sidebar")?.classList.toggle("collapsed");
+});
+on("sidebar-close", "click", () => {
+  el("levels-sidebar")?.classList.add("collapsed");
+});
+
+on("upload-btn", "click", uploadSqlFile);
+on("run-btn", "click", () => executeQuery());
+on("reset-btn", "click", resetDb);
+
+on("lang-btn", "click", () => {
+  lang = lang === "en" ? "fr" : "en";
+  applyLanguage();
+});
+
+on("keyword-chips", "click", (e) => {
+  if (!e.target.classList.contains("chip")) return;
+  const editor = el("sql-editor");
+  const kw = e.target.dataset.kw;
+  const start = editor.selectionStart;
+  editor.value = editor.value.slice(0, start) + kw + editor.value.slice(editor.selectionEnd);
+  editor.focus();
+  editor.selectionStart = editor.selectionEnd = start + kw.length;
+});
+
+on("modal-stay-btn", "click", () => {
+  el("victory-modal").hidden = true;
+});
+
+on("modal-next-btn", "click", () => {
+  el("victory-modal").hidden = true;
+  const lvls = currentLevels();
+  const idx = lvls.findIndex((l) => l.id === activeLevelId);
+  if (idx !== -1 && idx + 1 < lvls.length) {
+    selectLevel(lvls[idx + 1].id, true);
+  } else {
+    selectLevel("sandbox", true);
+  }
+});
+
+on("sql-editor", "keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    executeQuery();
+  }
+});
+
+init();
 async function uploadSqlFile() {
   const fileInput = el("sql-file-input");
   const banner = el("status-banner");
