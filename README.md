@@ -1,40 +1,50 @@
-# Bac-à-SQL 🧪
+# Bac-à-SQL
 
-> **Bilingual (French / English) Interactive SQL Sandbox & Learning Playground**
+Bilingual (English / French) interactive SQL sandbox and guided learning studio built with **FastAPI**, **SQLite (`:memory:`)**, and **HTML / CSS / Vanilla JavaScript**.
 
-Bac-à-SQL is an interactive web platform built to help SQL beginners, college students, and self-learners write, test, and visualize SQL CRUD queries in real time without the friction of local database installation.
+- **Live Demo:** https://bac-a-sql.onrender.com
+- **Developer:** Majeed Kakar — [GitHub](https://github.com/majeedcs) | [LinkedIn](https://www.linkedin.com/in/majeed-kakar/)
 
----
+## Key Features
 
-## 🌟 Key Features (In Development)
+- **Isolated In-Memory Sessions:** Uses per-session `sqlite3.connect(":memory:")` instances so `SELECT`, `INSERT`, `UPDATE`, and `DELETE` queries run safely without mutating shared data.
+- **Multi-Dataset & Custom `.sql` Import:** Includes built-in **Academic DB** and **Pokémon DB** datasets plus a custom `.sql` uploader (up to **500 KB**) with MySQL/phpMyAdmin syntax normalization (`ENUM`, `SET`, `AUTO_INCREMENT`, `ENGINE`, `ALTER TABLE`, and conditional comments).
+- **Guided Challenges & Free Sandbox:** Collapsible **Practice Path** sidebar with difficulty pills, progress tracking, hints, automatic answer grading, and a **Free Sandbox** mode.
+- **Live Schema Explorer & Bilingual UI:** Clickable table pills (`PRAGMA table_info` / `sqlite_master` introspection), SQL keyword chips, `Ctrl+Enter` execution, and instant `EN` / `FR` switching.
 
-- **Guided Levels:** Progressive interactive challenges covering basic to intermediate SQL (`SELECT`, `WHERE`, `JOIN`, `INSERT`, `UPDATE`, `DELETE`).
-- **Free Sandbox Mode:** Open workspace to write arbitrary SQL commands and preview changes instantly.
-- **Dynamic Visual Output:** Real-time table state rendering reflecting queries immediately.
-- **Isolated User Sessions:** In-memory execution per user session to allow safe testing of destructive queries (`DROP`, `DELETE`) without corrupting shared datasets.
-- **Bilingual Interface:** Fully accessible in both French and English.
+## Architecture & Tech Stack
 
----
+- **Backend:** FastAPI, Uvicorn, Pydantic, `python-multipart`, Python `sqlite3`
+- **Frontend:** HTML5, CSS3 (dark slate & blue palette), Vanilla JavaScript
+- **Deployment:** Render (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`)
 
-## 🛠️ Planned Tech Stack
+## Project Structure
 
-- **Backend:** Python (FastAPI)
-- **Database Engine:** In-memory SQLite (`:memory:`)
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+```text
+bac-a-sql/
+├── app/
+│   ├── api/routes.py           # Query execution, reset, levels, and .sql upload endpoints
+│   ├── core/session_manager.py # In-memory SQLite sessions, schema lookup & SQL normalizer
+│   ├── core/sql_runner.py      # Safe SQL execution & result formatting
+│   ├── data/                   # Seed SQL scripts and bilingual challenge levels
+│   ├── static/                 # HTML, CSS, and JavaScript frontend
+│   └── main.py                 # FastAPI app entry point & static mount
+└── requirements.txt
+```
 
----
+## Run Locally
 
-## 🗺️ Project Roadmap
+```bash
+git clone https://github.com/majeedcs/bac-a-sql.git
+cd bac-a-sql
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
-- [ ] Repository setup & architecture definition
-- [ ] In-memory session manager & database seeder
-- [ ] FastAPI query runner with syntax and execution error handling
-- [ ] Responsive split-pane frontend (Editor + Dynamic Table Viewer)
-- [ ] Exercise progression system (FR/EN prompts & criteria validation)
-- [ ] Public cloud deployment
+Open `[http://127.0.0.1:8000](http://127.0.0.1:8000)` in your browser.
 
----
+## License
 
-## 👤 Author
-
-- GitHub: [@majeedcs](https://github.com/majeedcs)
+Open Source (License to be added).
