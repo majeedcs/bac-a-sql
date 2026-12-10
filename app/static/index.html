@@ -10,6 +10,9 @@
 <body>
   <header class="topbar">
     <div class="brand">
+      <button id="sidebar-toggle" class="btn glass" title="Toggle Levels Sidebar">
+        <span id="sidebar-btn-text">Levels</span>
+      </button>
       <div class="logo-icon">SQL</div>
       <div>
         <h1>Bac-à-SQL</h1>
@@ -17,94 +20,122 @@
       </div>
     </div>
 
+    <!-- Segmented Dataset Pills -->
+    <nav class="dataset-pills" aria-label="Database Selector">
+      <button type="button" class="pill-tab active" data-ds="college" id="tab-college">Academic DB</button>
+      <button type="button" class="pill-tab" data-ds="pokemon" id="tab-pokemon">Pokémon DB</button>
+      <button type="button" class="pill-tab" data-ds="custom" id="tab-custom">+ Import .sql</button>
+    </nav>
+
     <div class="controls">
-      <div class="control-group">
-        <label for="dataset-select" id="db-label">Database</label>
-        <select id="dataset-select">
-          <option value="college">Academic DB</option>
-          <option value="pokemon">Pokémon DB</option>
-        </select>
-      </div>
-
-      <div class="control-group">
-        <label for="level-select" id="mode-label">Mode</label>
-        <select id="level-select">
-          <option value="sandbox">Free Sandbox</option>
-        </select>
-      </div>
-
+      <span id="progress-badge" class="progress-badge">0 / 5 Solved</span>
       <button id="lang-btn" class="btn glass">FR</button>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Left Column: Compact Cards -->
-    <section class="pane left-pane">
-      <!-- 1. Challenge / Sandbox Card -->
-      <div id="challenge-card" class="card accent-card">
-        <div class="card-header">
-          <h2 id="challenge-title">Free Sandbox Mode</h2>
-          <span id="difficulty-pill" class="pill" hidden>Easy</span>
-        </div>
-        <p id="challenge-prompt">Explore or modify the tables freely. Click any table pill below to inspect it.</p>
-        <details id="hint-box" class="hint" hidden>
-          <summary id="hint-label">Need a hint?</summary>
-          <code id="challenge-hint"></code>
-        </details>
+  <!-- Custom .sql Upload Drawer (Visible when "+ Import .sql" is active) -->
+  <div id="upload-bar" class="upload-bar" hidden>
+    <div class="upload-inner">
+      <div>
+        <strong id="upload-title">Import Custom SQLite Script (.sql)</strong>
+        <span id="upload-sub" class="micro-hint">Max size: 500 KB. Runs in an isolated RAM database.</span>
       </div>
-
-      <!-- 2. Live Schema Explorer -->
-      <div class="card schema-card">
-        <div class="card-header">
-          <h3 id="schema-title">Live Database Tables</h3>
-          <span class="micro-hint" id="schema-tip">Click a table to preview</span>
-        </div>
-        <div id="schema-list" class="schema-list"></div>
+      <div class="upload-controls">
+        <input type="file" id="sql-file-input" accept=".sql" />
+        <button type="button" id="upload-btn" class="btn primary">Load Database</button>
       </div>
+    </div>
+  </div>
 
-      <!-- 3. Compact SQL Editor -->
-      <div class="card editor-card">
-        <div class="editor-toolbar">
-          <span id="editor-label">SQL Query</span>
-          <div class="chips" id="keyword-chips">
-            <button type="button" class="chip" data-kw="SELECT ">SELECT</button>
-            <button type="button" class="chip" data-kw="FROM ">FROM</button>
-            <button type="button" class="chip" data-kw="WHERE ">WHERE</button>
-            <button type="button" class="chip" data-kw="JOIN ">JOIN</button>
-            <button type="button" class="chip" data-kw="INSERT INTO ">INSERT</button>
-            <button type="button" class="chip" data-kw="UPDATE ">UPDATE</button>
-            <button type="button" class="chip" data-kw="DELETE FROM ">DELETE</button>
+  <div class="app-shell">
+    <!-- Interactive Collapsible Sidebar -->
+    <aside id="levels-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h3 id="sidebar-title">Practice Path</h3>
+        <button type="button" id="sidebar-close" class="icon-close" aria-label="Close">×</button>
+      </div>
+      <div id="level-list" class="level-list"></div>
+    </aside>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <section class="pane left-pane">
+        <!-- 1. Challenge / Sandbox Card -->
+        <div id="challenge-card" class="card accent-card">
+          <div class="card-header">
+            <h2 id="challenge-title">Free Sandbox Mode</h2>
+            <span id="difficulty-pill" class="pill" hidden>Easy</span>
+          </div>
+          <p id="challenge-prompt">Explore or modify the tables freely. Click any table pill below to inspect it.</p>
+          <details id="hint-box" class="hint" hidden>
+            <summary id="hint-label">Need a hint?</summary>
+            <code id="challenge-hint"></code>
+          </details>
+        </div>
+
+        <!-- 2. Live Schema Explorer -->
+        <div class="card schema-card">
+          <div class="card-header">
+            <h3 id="schema-title">Live Database Tables</h3>
+            <span class="micro-hint" id="schema-tip">Click a table to preview</span>
+          </div>
+          <div id="schema-list" class="schema-list"></div>
+        </div>
+
+        <!-- 3. Compact SQL Editor -->
+        <div class="card editor-card">
+          <div class="editor-toolbar">
+            <span id="editor-label">SQL Query</span>
+            <div class="chips" id="keyword-chips">
+              <button type="button" class="chip" data-kw="SELECT ">SELECT</button>
+              <button type="button" class="chip" data-kw="FROM ">FROM</button>
+              <button type="button" class="chip" data-kw="WHERE ">WHERE</button>
+              <button type="button" class="chip" data-kw="JOIN ">JOIN</button>
+              <button type="button" class="chip" data-kw="INSERT INTO ">INSERT</button>
+              <button type="button" class="chip" data-kw="UPDATE ">UPDATE</button>
+              <button type="button" class="chip" data-kw="DELETE FROM ">DELETE</button>
+            </div>
+          </div>
+          <textarea id="sql-editor" rows="5" spellcheck="false" placeholder="Write your SQL query here..."></textarea>
+          <div class="actions">
+            <button id="run-btn" class="btn primary">Run Query (Ctrl+Enter)</button>
+            <button id="reset-btn" class="btn danger">Reset DB</button>
           </div>
         </div>
-        <textarea id="sql-editor" rows="5" spellcheck="false" placeholder="Write your SQL query here..."></textarea>
-        <div class="actions">
-          <button id="run-btn" class="btn primary">Run Query (Ctrl+Enter)</button>
-          <button id="reset-btn" class="btn danger">Reset DB</button>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Right Column: Output Table -->
-    <section class="pane right-pane">
-      <div class="card output-card">
-        <div class="results-header">
-          <div class="results-title-group">
+      <!-- Right Column: Output Table -->
+      <section class="pane right-pane">
+        <div class="card output-card">
+          <div class="results-header">
             <h2 id="results-title">Query Output</h2>
-            <span id="progress-badge" class="progress-badge">0 / 5 Solved</span>
+            <span id="row-count" class="meta"></span>
           </div>
-          <span id="row-count" class="meta"></span>
-        </div>
 
-        <div id="status-banner" class="banner" hidden></div>
+          <div id="status-banner" class="banner" hidden></div>
 
-        <div id="table-container" class="table-wrapper">
-          <div class="empty-illustration">
-            <p id="empty-state">Run a query or click a table pill on the left to view live rows.</p>
+          <div id="table-container" class="table-wrapper">
+            <div class="empty-illustration">
+              <p id="empty-state">Run a query or click a table pill on the left to view live rows.</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
+
+  <!-- Developer Footer -->
+  <footer class="app-footer">
+    <div class="footer-left">
+      <span>Built by <strong>Majeed Kakar</strong></span>
+      <span class="sep">•</span>
+      <span id="footer-license">Open Source (License TBD)</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/majeedcs/bac-a-sql" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/majeed-kakar/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </footer>
 
   <!-- Celebration Pop-Up Modal -->
   <div id="victory-modal" class="modal-backdrop" hidden>
