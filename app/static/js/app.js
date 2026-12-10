@@ -75,6 +75,10 @@ const uiText = {
 };
 
 const el = (id) => document.getElementById(id);
+const on = (id, event, handler) => {
+  const target = el(id);
+  if (target) target.addEventListener(event, handler);
+};
 
 async function init() {
   const res = await fetch("/api/levels");
@@ -90,6 +94,7 @@ function currentLevels() {
 
 function updateProgressBadge() {
   const badge = el("progress-badge");
+  if (!badge) return;
   if (dataset === "custom") {
     badge.hidden = true;
     return;
@@ -102,10 +107,10 @@ function updateProgressBadge() {
 
 function renderSidebarLevels() {
   const list = el("level-list");
+  if (!list) return;
   const t = uiText[lang];
   list.innerHTML = "";
 
-  // Always show Free Sandbox first
   const sandboxBtn = document.createElement("button");
   sandboxBtn.type = "button";
   sandboxBtn.className = `level-item ${activeLevelId === "sandbox" ? "active" : ""}`;
@@ -113,7 +118,6 @@ function renderSidebarLevels() {
   sandboxBtn.addEventListener("click", () => selectLevel("sandbox"));
   list.appendChild(sandboxBtn);
 
-  // Render guided levels for built-in datasets
   currentLevels().forEach((lvl) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -142,27 +146,32 @@ function selectLevel(levelId, clearEditor = true) {
 
 function applyLanguage() {
   const t = uiText[lang];
-  el("subtitle").textContent = t.subtitle;
-  el("sidebar-btn-text").textContent = t.sidebarBtn;
-  el("sidebar-title").textContent = t.sidebarTitle;
-  el("tab-college").textContent = t.tabCollege;
-  el("tab-pokemon").textContent = t.tabPokemon;
-  el("tab-custom").textContent = t.tabCustom;
-  el("upload-title").textContent = t.uploadTitle;
-  el("upload-sub").textContent = t.uploadSub;
-  el("upload-btn").textContent = t.uploadBtn;
-  el("hint-label").textContent = t.hintLabel;
-  el("schema-title").textContent = t.schemaTitle;
-  el("schema-tip").textContent = t.schemaTip;
-  el("editor-label").textContent = t.editorLabel;
-  el("run-btn").textContent = t.runBtn;
-  el("reset-btn").textContent = t.resetBtn;
-  el("results-title").textContent = t.resultsTitle;
-  el("modal-heading").textContent = t.modalHeading;
-  el("modal-stay-btn").textContent = t.modalStay;
-  el("modal-next-btn").textContent = t.modalNext;
-  el("footer-license").textContent = t.footerLicense;
-  el("lang-btn").textContent = t.toggleLabel;
+  const setText = (id, text) => {
+    const node = el(id);
+    if (node) node.textContent = text;
+  };
+
+  setText("subtitle", t.subtitle);
+  setText("sidebar-btn-text", t.sidebarBtn);
+  setText("sidebar-title", t.sidebarTitle);
+  setText("tab-college", t.tabCollege);
+  setText("tab-pokemon", t.tabPokemon);
+  setText("tab-custom", t.tabCustom);
+  setText("upload-title", t.uploadTitle);
+  setText("upload-sub", t.uploadSub);
+  setText("upload-btn", t.uploadBtn);
+  setText("hint-label", t.hintLabel);
+  setText("schema-title", t.schemaTitle);
+  setText("schema-tip", t.schemaTip);
+  setText("editor-label", t.editorLabel);
+  setText("run-btn", t.runBtn);
+  setText("reset-btn", t.resetBtn);
+  setText("results-title", t.resultsTitle);
+  setText("modal-heading", t.modalHeading);
+  setText("modal-stay-btn", t.modalStay);
+  setText("modal-next-btn", t.modalNext);
+  setText("footer-license", t.footerLicense);
+  setText("lang-btn", t.toggleLabel);
 
   renderSidebarLevels();
   updateChallengeCard(false);
@@ -176,7 +185,7 @@ function updateChallengeCard(clearEditor = true) {
     el("challenge-title").textContent = t.customTitle;
     el("challenge-prompt").textContent = t.customPrompt;
     el("hint-box").hidden = true;
-    pill.hidden = true;
+    if (pill) pill.hidden = true;
     return;
   }
 
@@ -184,7 +193,7 @@ function updateChallengeCard(clearEditor = true) {
     el("challenge-title").textContent = t.sandboxTitle;
     el("challenge-prompt").textContent = t.sandboxPrompt;
     el("hint-box").hidden = true;
-    pill.hidden = true;
+    if (pill) pill.hidden = true;
     return;
   }
 
@@ -197,9 +206,11 @@ function updateChallengeCard(clearEditor = true) {
   el("hint-box").hidden = false;
   el("hint-box").open = false;
 
-  pill.textContent = lvl.difficulty;
-  pill.className = `pill ${lvl.difficulty}`;
-  pill.hidden = false;
+  if (pill) {
+    pill.textContent = lvl.difficulty;
+    pill.className = `pill ${lvl.difficulty}`;
+    pill.hidden = false;
+  }
 
   if (clearEditor) {
     el("sql-editor").value = lvl.starter_sql || "";
@@ -209,6 +220,7 @@ function updateChallengeCard(clearEditor = true) {
 
 function renderSchema(schema) {
   const container = el("schema-list");
+  if (!container) return;
   container.innerHTML = "";
   if (!schema || schema.length === 0) {
     container.innerHTML = `<span class="micro-hint">No tables loaded yet.</span>`;
@@ -260,14 +272,27 @@ async function executeQuery(overrideQuery = null, silent = false, skipGrading = 
 
   const data = await res.json();
 
-  // If the server restarted and lost the custom in-memory session, prompt to re-load the file
   if (dataset === "custom" && data.dataset !== "custom") {
+    const cachedSql = sessionStorage.getItem("bac_a_sql_custom_sql");
+    const cachedName = sessionStorage.getItem("bac_a_sql_custom_name") || "restored.sql";
+    if (cachedSql) {
+      const formData = new FormData();
+      formData.append("file", new Blob([cachedSql], { type: "text/sql" }), cachedName);
+      const reloadRes = await fetch("/api/upload-sql", { method: "POST", body: formData });
+      if (reloadRes.ok) {
+        const reloadData = await reloadRes.json();
+        sessionId = reloadData.session_id;
+        sessionStorage.setItem("bac_a_sql_session", sessionId);
+        return executeQuery(overrideQuery, silent, skipGrading);
+      }
+    }
     const banner = el("status-banner");
     banner.className = "banner error";
-    banner.textContent = "Custom session expired (server restarted). Click 'Load Database' to re-import your .sql file.";
+    banner.textContent = "Custom session expired. Click 'Load Database' to re-import your .sql file.";
     banner.hidden = false;
     return;
   }
+
   if (data.session_id) {
     sessionId = data.session_id;
     sessionStorage.setItem("bac_a_sql_session", sessionId);
@@ -286,96 +311,24 @@ async function executeQuery(overrideQuery = null, silent = false, skipGrading = 
     showVictoryModal(selectedLevel);
   }
 }
-const on = (id, event, handler) => {
-  const target = el(id);
-  if (target) target.addEventListener(event, handler);
-};
 
-// Dataset Segmented Pills
-document.querySelectorAll(".pill-tab").forEach((tab) => {
-  tab.addEventListener("click", async () => {
-    document.querySelectorAll(".pill-tab").forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    dataset = tab.dataset.ds;
-    activeLevelId = "sandbox";
-
-    const uploadBar = el("upload-bar");
-    if (uploadBar) uploadBar.hidden = dataset !== "custom";
-    renderSidebarLevels();
-    updateChallengeCard(true);
-
-    if (dataset !== "custom") {
-      sessionId = null;
-      sessionStorage.removeItem("bac_a_sql_session");
-      await resetDb();
-    } else {
-      renderSchema([]);
-    }
-  });
-});
-
-// Sidebar Toggle
-on("sidebar-toggle", "click", () => {
-  el("levels-sidebar")?.classList.toggle("collapsed");
-});
-on("sidebar-close", "click", () => {
-  el("levels-sidebar")?.classList.add("collapsed");
-});
-
-on("upload-btn", "click", uploadSqlFile);
-on("run-btn", "click", () => executeQuery());
-on("reset-btn", "click", resetDb);
-
-on("lang-btn", "click", () => {
-  lang = lang === "en" ? "fr" : "en";
-  applyLanguage();
-});
-
-on("keyword-chips", "click", (e) => {
-  if (!e.target.classList.contains("chip")) return;
-  const editor = el("sql-editor");
-  const kw = e.target.dataset.kw;
-  const start = editor.selectionStart;
-  editor.value = editor.value.slice(0, start) + kw + editor.value.slice(editor.selectionEnd);
-  editor.focus();
-  editor.selectionStart = editor.selectionEnd = start + kw.length;
-});
-
-on("modal-stay-btn", "click", () => {
-  el("victory-modal").hidden = true;
-});
-
-on("modal-next-btn", "click", () => {
-  el("victory-modal").hidden = true;
-  const lvls = currentLevels();
-  const idx = lvls.findIndex((l) => l.id === activeLevelId);
-  if (idx !== -1 && idx + 1 < lvls.length) {
-    selectLevel(lvls[idx + 1].id, true);
-  } else {
-    selectLevel("sandbox", true);
-  }
-});
-
-on("sql-editor", "keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-    e.preventDefault();
-    executeQuery();
-  }
-});
-
-init();
 async function uploadSqlFile() {
   const fileInput = el("sql-file-input");
   const banner = el("status-banner");
-  if (!fileInput.files || fileInput.files.length === 0) {
+  if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
     banner.className = "banner error";
     banner.textContent = "Please select a .sql file first.";
     banner.hidden = false;
     return;
   }
 
+  const file = fileInput.files[0];
+  const rawSql = await file.text();
+  sessionStorage.setItem("bac_a_sql_custom_sql", rawSql);
+  sessionStorage.setItem("bac_a_sql_custom_name", file.name);
+
   const formData = new FormData();
-  formData.append("file", fileInput.files[0]);
+  formData.append("file", file);
   if (sessionId) formData.append("session_id", sessionId);
 
   const res = await fetch("/api/upload-sql", {
@@ -504,7 +457,8 @@ document.querySelectorAll(".pill-tab").forEach((tab) => {
     dataset = tab.dataset.ds;
     activeLevelId = "sandbox";
 
-    el("upload-bar").hidden = dataset !== "custom";
+    const uploadBar = el("upload-bar");
+    if (uploadBar) uploadBar.hidden = dataset !== "custom";
     renderSidebarLevels();
     updateChallengeCard(true);
 
@@ -519,23 +473,23 @@ document.querySelectorAll(".pill-tab").forEach((tab) => {
 });
 
 // Sidebar Toggle
-el("sidebar-toggle").addEventListener("click", () => {
-  el("levels-sidebar").classList.toggle("collapsed");
+on("sidebar-toggle", "click", () => {
+  el("levels-sidebar")?.classList.toggle("collapsed");
 });
-el("sidebar-close").addEventListener("click", () => {
-  el("levels-sidebar").classList.add("collapsed");
+on("sidebar-close", "click", () => {
+  el("levels-sidebar")?.classList.add("collapsed");
 });
 
-el("upload-btn").addEventListener("click", uploadSqlFile);
-el("run-btn").addEventListener("click", () => executeQuery());
-el("reset-btn").addEventListener("click", resetDb);
+on("upload-btn", "click", uploadSqlFile);
+on("run-btn", "click", () => executeQuery());
+on("reset-btn", "click", resetDb);
 
-el("lang-btn").addEventListener("click", () => {
+on("lang-btn", "click", () => {
   lang = lang === "en" ? "fr" : "en";
   applyLanguage();
 });
 
-el("keyword-chips").addEventListener("click", (e) => {
+on("keyword-chips", "click", (e) => {
   if (!e.target.classList.contains("chip")) return;
   const editor = el("sql-editor");
   const kw = e.target.dataset.kw;
@@ -545,11 +499,11 @@ el("keyword-chips").addEventListener("click", (e) => {
   editor.selectionStart = editor.selectionEnd = start + kw.length;
 });
 
-el("modal-stay-btn").addEventListener("click", () => {
+on("modal-stay-btn", "click", () => {
   el("victory-modal").hidden = true;
 });
 
-el("modal-next-btn").addEventListener("click", () => {
+on("modal-next-btn", "click", () => {
   el("victory-modal").hidden = true;
   const lvls = currentLevels();
   const idx = lvls.findIndex((l) => l.id === activeLevelId);
@@ -560,7 +514,7 @@ el("modal-next-btn").addEventListener("click", () => {
   }
 });
 
-el("sql-editor").addEventListener("keydown", (e) => {
+on("sql-editor", "keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
     executeQuery();
